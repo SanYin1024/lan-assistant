@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15A892">
+<title>局域网小助手</title>
+<link rel="icon" href="/boat.png">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/vendor/qrcode.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="site-header" id="site-header" hidden>
+  <nav class="bar" aria-label="主导航">
+    <h1><a href="/" aria-current="page">局域网小助手</a></h1>
+    <button class="connect" type="button" data-action="connect" aria-label="连接设备" aria-haspopup="dialog" title="扫码连接设备">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-3M14 18v3M21 13v1"/>
+        <path d="M6.5 6.5h.01m10.99 0h.01m-11 11h.01" stroke-width="2.5"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+<main class="shell">
+  <section id="loading" class="paper entry"><p role="status">正在连接互传空间…</p></section>
+  <section id="gate" class="paper entry" hidden>
+    <h2>连接互传空间</h2><p>请在运行服务的电脑上点击顶栏的二维码图标，用这台设备扫码，或把完整连接链接粘贴到下方。</p>
+    <form id="join-form"><label for="join-link">空间链接</label><input id="join-link" required autocomplete="off" placeholder="粘贴从电脑复制的连接链接"><button class="primary">加入空间</button></form>
+  </section>
+  <section id="guest" class="paper entry" hidden>
+    <h2 id="guest-name">文件收件箱</h2><p>选择文件发送给对方。文件会保存在对方的主机上。</p>
+    <button class="drop file-drop" id="guest-drop">点击添加文件 或 将文件（夹）拖放到这里</button>
+    <div id="guest-progress" aria-live="polite"></div><ul class="sent-list" id="guest-sent"></ul>
+  </section>
+  <div id="space" class="paper" hidden>
+    <div id="network" class="warning" role="status" hidden>连接中断，正在重新连接…</div>
+    <section class="module files">
+      <div class="row-title"><h2><span class="ico file-ico" aria-hidden="true"></span>文件</h2></div>
+      <div class="tools"><a class="tool" id="download-all" href="/download/all">下载所有</a><button id="add-file">添加文件</button><button id="paste-file">粘贴</button><button id="clear-files">清空</button></div>
+      <div class="file-drop drop" id="file-drop"><button id="file-empty" class="surface-action">点击添加文件 或 将文件（夹）拖放到这里，同一空间内的设备实时同步</button><ul class="file-list" id="files"></ul></div>
+      <div id="upload-progress" aria-live="polite"></div>
+      <div class="footline"><button class="link" data-action="inbox">向他人收文件</button></div>
+    </section>
+    <section class="module text-module" id="text-module">
+      <div class="row-title"><h2><span class="ico type-ico" aria-hidden="true">A</span>文本</h2><span id="save-state" class="save-state" role="status"></span></div>
+      <div class="tools"><button id="full">全屏</button><button id="copy">复制</button><button id="paste">粘贴</button><button id="clear-text">清空</button></div>
+      <textarea id="note" aria-label="共享文本" placeholder="在这里输入或粘贴文本，所有已连接设备实时同步" spellcheck="false" wrap="soft"></textarea>
+      <div id="conflict" class="warning" hidden>另一台设备也修改了文本。<button id="keep">保留本机文本</button><button id="accept">使用对方文本</button></div>
+      <div class="footline"><span>当前字数：<span id="count">0</span></span><label><input type="checkbox" id="wrap" checked> 自动换行</label></div>
+    </section>
+    <section class="module">
+      <div class="row-title"><h2><span class="ico screen-ico" aria-hidden="true">▸</span>屏幕</h2></div>
+      <div class="tools"><button data-add-media="screen">添加屏幕</button><button data-clear-media="screen">清空</button></div>
+      <div class="drop media-drop"><button class="surface-action" id="screen-empty" data-add-media="screen">点击添加屏幕或窗口，所有已连接设备实时同步</button><ul id="screen-list" class="media-list"></ul></div>
+      <div class="footline"><span>*<strong>实时传屏幕</strong>，支持电脑端发送，其他设备可在浏览器中观看</span></div>
+    </section>
+    <section class="module">
+      <div class="row-title"><h2><span class="ico video-ico" aria-hidden="true"></span>视频</h2></div>
+      <div class="tools"><button data-add-media="video">添加视频</button><button data-clear-media="video">清空</button></div>
+      <div class="drop media-drop"><button class="surface-action" id="video-empty" data-add-media="video">点击选择摄像头或麦克风，所有已连接设备实时同步</button><ul id="video-list" class="media-list"></ul></div>
+      <div class="footline"><span>*<strong>实时视频传输</strong>，支持摄像头视频和纯语音</span></div>
+    </section>
+  </div>
+</main>
+<template id="file-trash-icon">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M3 6.5h18M8 6.5V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2.5M5.5 7l1 13a1.5 1.5 0 0 0 1.5 1.4h8a1.5 1.5 0 0 0 1.5-1.4l1-13"/>
+  </svg>
+</template>
+<input type="file" id="picker" multiple hidden>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" aria-label="关闭窗口">×</button></div><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
